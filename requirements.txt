@@ -1,0 +1,15 @@
+# run this ::pip install -r requirements.txt
+# streamlit
+# ultralytics
+# opencv-python
+# pillow
+# numpy
+# fpdf2
+streamlit==1.41.0
+ultralytics==8.3.55
+opencv-python-headless==4.9.0.80
+numpy==1.26.4
+Pillow==10.3.0
+plotly==5.22.0
+fpdf2==2.7.9
+requests==2.32.3

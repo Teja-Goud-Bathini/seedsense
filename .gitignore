@@ -1,0 +1,10 @@
+# Never commit these
+.env
+best.pt
+__pycache__/
+*.pyc
+*.pyo
+inference_results/
+*.egg-info/
+.ultralytics/
+runs/

@@ -1,0 +1,58 @@
+
+services:
+
+  # ── FastAPI inference backend ───────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: seedsense_api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount weights separately so you can swap best.pt without rebuilding
+      - ./best.pt:/app/best.pt:ro
+      # Persist annotated output images on your host
+      - ./inference_results:/app/inference_results
+    environment:
+      - MODEL_PATH=best.pt
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Streamlit frontend ──────────────────────────────────────────────────────
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    container_name: seedsense_ui
+    ports:
+      - "8501:8501"
+    environment:
+      # Tell Streamlit where to find the API (inside Docker network = service name)
+      - API_BASE_URL=http://api:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # ── Ngrok tunnel ────────────────────────────────────────────────────────────
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: seedsense_ngrok
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}   # read from .env file
+    command:
+      - "start"
+      - "--all"
+      - "--config=/etc/ngrok.yml"
+    volumes:
+      - ./ngrok.yml:/etc/ngrok.yml:ro
+    ports:
+      - "4040:4040"    # ngrok web inspector (see tunnel URLs)
+    depends_on:
+      - api
+      - streamlit
+    restart: unless-stopped

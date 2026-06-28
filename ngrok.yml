@@ -1,0 +1,10 @@
+version: "3"
+
+tunnels:
+  streamlit:
+    addr: streamlit:8501
+    proto: http
+
+  api:
+    addr: api:8000
+    proto: http
